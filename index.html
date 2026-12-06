@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembukuan Voucher TQNET Malampah</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Custom scrollbar untuk tabel lebar */
+        .table-container::-webkit-scrollbar {
+            height: 8px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 9999px;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        /* Gaya khusus saat mencetak (Print) - Dioptimalkan untuk Printer Termal */
+        @media print {
+            @page {
+                margin: 2mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-family: 'Courier New', Courier, monospace !important;
+                font-size: 11px !important;
+                line-height: 1.3 !important;
+                max-width: 76mm !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            * {
+                color: #000000 !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                border-color: #000000 !important;
+            }
+            input {
+                border: none !important;
+                padding: 0 !important;
+                font-weight: 700 !important;
+                text-align: center !important;
+            }
+            .table-container {
+                overflow: visible !important;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 10px !important;
+            }
+            th, td {
+                padding: 3px 2px !important;
+                border-bottom: 1px dashed #000000 !important;
+            }
+            thead th {
+                border-top: 1px solid #000000 !important;
+                border-bottom: 1px solid #000000 !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-16">
+
+    <!-- ========================================== -->
+    <!-- HALAMAN LOGIN APLIKASI                     -->
+    <!-- ========================================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 p-6 text-center border-b border-slate-800">
+                <div class="w-14 h-14 mx-auto bg-emerald-500/20 border border-emerald-400/30 rounded-2xl flex items-center justify-center text-emerald-400 mb-3">
+                    <i data-lucide="wifi" class="w-7 h-7"></i>
+                </div>
+                <h1 class="text-xl font-extrabold text-white tracking-tight">TQNET MALAMPAH</h1>
+                <p class="text-xs text-slate-400 mt-1">Sistem Pembukuan & Stok Voucher WiFi</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                    <span id="login-error-text">Username atau password salah!</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username Admin</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="login-username" required autocomplete="username" placeholder="Masukkan username"
+                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password"
+                            class="w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                        <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs pt-1">
+                    <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer">
+                        <input type="checkbox" id="login-remember" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                        <span>Ingat sesi login</span>
+                    </label>
+                    <button type="button" onclick="openSheetConfigModal()" class="text-emerald-700 hover:text-emerald-800 font-semibold inline-flex items-center gap-1">
+                        <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                        <span>Setup Database</span>
+                    </button>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Masuk ke Aplikasi</span>
+                </button>
+
+                <div class="pt-2 border-t border-slate-100 text-center">
+                    <p class="text-[11px] text-slate-400">
+                        Akun default awal: <strong class="text-slate-600">admin</strong> / <strong class="text-slate-600">tqnet123</strong>
+                        <br>(Dapat diubah setelah masuk di menu <em>Akun & Tarif</em>)
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- KONTEN UTAMA APLIKASI (SETELAH LOGIN)      -->
+    <!-- ========================================== -->
+    <div id="app-wrapper" class="hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 no-print">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-emerald-500/20 border border-emerald-400/30 p-2.5 rounded-xl text-emerald-400">
+                        <i data-lucide="wifi" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Pembukuan Voucher TQNET Malampah</h1>
+                        <p class="text-xs text-slate-400">Manajemen Stok, Penagihan Lapangan & Keuntungan Otomatis</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openSheetConfigModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60 transition">
+                        <i data-lucide="database" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Database Sheets</span>
+                    </button>
+                    <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                        <i data-lucide="settings" class="w-4 h-4 text-amber-400"></i>
+                        <span>Akun & Tarif</span>
+                    </button>
+                    <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Export Excel/CSV</span>
+                    </button>
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Cetak</span>
+                    </button>
+                    <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 border border-slate-700 transition" title="Reset ke Data Contoh">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Reset</span>
+                    </button>
+                    <button onclick="handleLogout()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600/90 hover:bg-rose-600 text-white transition" title="Keluar dari Aplikasi">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Print Header (Hanya muncul saat di-print) -->
+    <div class="hidden print-only w-full px-1 pt-2 pb-2 border-b border-dashed border-black mb-2 text-center">
+        <h1 class="text-sm font-bold text-black uppercase tracking-tight">TQNET MALAMPAH</h1>
+        <p class="text-[10px] font-bold text-black">PEMBUKUAN VOUCHER WIFI</p>
+        <p class="text-[10px] text-black mt-0.5" id="print-subtitle">Tarif: Rp 2.000 / 3.000 / 5.000 | Laba: Rp 500/pcs</p>
+        <p class="text-[10px] text-black">Cetak: <span id="print-date"></span></p>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+        <!-- Info Bar Pengaturan Aktif & Status Database -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
+            <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+                <span class="font-semibold text-slate-700 flex items-center gap-1.5">
+                    <i data-lucide="tag" class="w-4 h-4 text-blue-600"></i>
+                    Tarif & Keuntungan Aktif:
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-medium border border-blue-100">
+                    V.2000 = <strong id="badge-p2000">Rp 2.000</strong>
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-medium border border-indigo-100">
+                    V.3000 = <strong id="badge-p3000">Rp 3.000</strong>
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-medium border border-purple-100">
+                    V.5000 = <strong id="badge-p5000">Rp 5.000</strong>
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
+                    Laba / Voucher = <strong id="badge-profit">Rp 500</strong>
+                </span>
+            </div>
+            <div class="text-xs text-slate-500 flex items-center gap-2" id="sync-status-indicator">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse" id="sync-dot"></span>
+                <span id="sync-text">Memeriksa koneksi Google Sheets...</span>
+                <button type="button" onclick="syncFromGoogleSheet(true)" title="Muat Ulang dari Google Sheets" class="p-1 text-slate-400 hover:text-slate-700 rounded-md hover:bg-slate-100 transition">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Card 1: Total Voucher Terjual -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Voucher Terjual</p>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1" id="kpi-total-sold">0 Pcs</h3>
+                    <p class="text-xs text-slate-500 mt-1.5" id="kpi-sold-breakdown">2rb: 0 | 3rb: 0 | 5rb: 0</p>
+                </div>
+                <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                    <i data-lucide="ticket" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- Card 2: Total Setoran Kotor -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Setoran Kotor</p>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1" id="kpi-total-revenue">Rp 0</h3>
+                    <p class="text-xs text-slate-500 mt-1.5">Omzet kotor seluruh kedai</p>
+                </div>
+                <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                    <i data-lucide="wallet" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- Card 3: Total Keuntungan Bersih -->
+            <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-5 shadow-md flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Total Keuntungan Bersih</p>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold mt-1" id="kpi-total-profit">Rp 0</h3>
+                    <p class="text-xs text-emerald-100 mt-1.5" id="kpi-profit-note">Laba Rp 500 x 0 voucher</p>
+                </div>
+                <div class="p-3 bg-white/15 text-white rounded-xl backdrop-blur-sm">
+                    <i data-lucide="trending-up" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- Card 4: Total Sisa Stok di Lapangan -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sisa Stok di Lapangan</p>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1" id="kpi-total-remaining">0 Pcs</h3>
+                    <p class="text-xs text-slate-500 mt-1.5" id="kpi-remaining-value">Nilai stok: Rp 0</p>
+                </div>
+                <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                    <i data-lucide="package" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <div class="border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 no-print">
+            <nav class="flex flex-wrap items-center gap-2 pb-2 sm:pb-0" aria-label="Tabs">
+                <button onclick="switchTab('daftar')" id="tab-btn-daftar" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-slate-900 text-slate-900 bg-white flex items-center gap-2 shadow-xs transition">
+                    <i data-lucide="store" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Daftar Kedai</span>
+                    <span id="badge-kedai-count" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-slate-900 text-white">0</span>
+                </button>
+                <button onclick="switchTab('detail')" id="tab-btn-detail" class="tab-btn hidden px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition">
+                    <i data-lucide="clipboard-list" class="w-4 h-4 text-indigo-600"></i>
+                    <span id="tab-detail-label">Detail Kedai</span>
+                </button>
+            </nav>
+
+            <!-- Quick Action Button -->
+            <div class="pb-2 sm:pb-0 flex items-center gap-2">
+                <button onclick="switchTab('daftar')" id="btn-back-daftar" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Kembali ke Daftar Kedai</span>
+                </button>
+                <button onclick="openAddKedaiModal()" id="btn-quick-add-kedai" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Tambah Kedai Baru</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW 1: DAFTAR NAMA KEDAI                  -->
+        <!-- ========================================== -->
+        <section id="view-daftar" class="space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Pilih Nama Kedai</h2>
+                        <p class="text-xs text-slate-500">Klik nama kedai di bawah untuk melihat stok awal, input sisa bulanan, atau menambah voucher.</p>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-kedai" oninput="renderAll()" placeholder="Cari nama kedai..."
+                            class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+                </div>
+                <div id="kedai-list-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: DETAIL KEDAI TERPILIH              -->
+        <!-- ========================================== -->
+        <section id="view-detail" class="hidden space-y-6">
+            <!-- Header Identitas Kedai Terpilih -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3 flex-1">
+                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl shrink-0">
+                        <i data-lucide="store" class="w-6 h-6"></i>
+                    </div>
+                    <div class="flex-1 max-w-md">
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nama Kedai (Klik untuk ubah)</label>
+                        <input type="text" id="detail-kedai-name-input" onchange="updateSelectedKedaiName(this.value)"
+                            class="w-full text-lg sm:text-xl font-extrabold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-600 focus:outline-none py-0.5">
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 no-print">
+                    <button type="button" onclick="deleteSelectedKedai()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Hapus Kedai</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Mini Khusus Kedai Terpilih -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Terjual Bulan Ini</p>
+                    <h4 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1" id="detail-kpi-sold">0 Pcs</h4>
+                    <p class="text-xs text-slate-500 mt-1" id="detail-kpi-sold-breakdown">V.2000: 0 | V.3000: 0 | V.5000: 0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Setoran Kotor Kedai</p>
+                    <h4 class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1" id="detail-kpi-revenue">Rp 0</h4>
+                    <p class="text-xs text-slate-500 mt-1">Total uang hasil penjualan</p>
+                </div>
+                <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-200 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Keuntungan Bersih Kedai</p>
+                    <h4 class="text-xl sm:text-2xl font-extrabold text-emerald-800 mt-1" id="detail-kpi-profit">Rp 0</h4>
+                    <p class="text-xs text-emerald-700 mt-1" id="detail-kpi-profit-note">Rp 500 × 0 voucher</p>
+                </div>
+            </div>
+
+            <!-- 1. TABEL STOK AWAL VOUCHER (TERPISAH) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 bg-amber-50/40 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-amber-500 text-white text-xs font-bold flex items-center justify-center">1</span>
+                            Tabel Stok Awal Voucher
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Otomatis bertambah setiap kali Anda menambah stok voucher di form bawah.</p>
+                    </div>
+                </div>
+                <div class="table-container overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-800 text-white text-xs uppercase">
+                            <tr>
+                                <th class="py-3 px-4">Kategori Voucher</th>
+                                <th class="py-3 px-4 text-center">Jumlah Stok Awal (Pcs)</th>
+                                <th class="py-3 px-4 text-right">Total Nilai Stok (Rp)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detail-init-stock-tbody" class="divide-y divide-slate-200"></tbody>
+                        <tfoot id="detail-init-stock-tfoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300"></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 2. TABEL INPUT SISA VOUCHER & HITUNGAN BULANAN (TERPISAH) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 bg-sky-50/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                            Tabel Input Sisa Voucher & Hitungan Bulanan
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Masukkan sisa fisik voucher di kedai saat pengecekan bulanan.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <button type="button" onclick="printMonthlyStatement()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition">
+                        <i data-lucide="printer" class="w-4 h-4 text-blue-600"></i>
+                        <span>Cetak Struk Termal</span>
+                    </button>
+                    <button type="button" onclick="confirmCloseMonth()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Tutup Buku (Jadikan Sisa = Stok Awal Baru)</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="table-container overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-800 text-white text-xs uppercase">
+                            <tr>
+                                <th class="py-3 px-4">Kategori Voucher</th>
+                                <th class="py-3 px-3 text-center">Stok Awal</th>
+                                <th class="py-3 px-3 text-center bg-sky-900">Sisa di Kedai (Input)</th>
+                                <th class="py-3 px-3 text-center bg-emerald-900">Terjual</th>
+                                <th class="py-3 px-4 text-right">Setoran Kotor</th>
+                                <th class="py-3 px-4 text-right bg-emerald-900">Keuntungan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detail-rem-stock-tbody" class="divide-y divide-slate-200"></tbody>
+                        <tfoot id="detail-rem-stock-tfoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300"></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. FORM TAMBAH STOK VOUCHER (DROP STOK) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 no-print">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-1">
+                    <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                    Tambah Stok Voucher ke <span id="form-target-kedai-name" class="text-indigo-700">Kedai</span>
+                </h3>
+                <p class="text-xs text-slate-500 mb-4">Jumlah yang ditambahkan otomatis masuk ke Tabel Stok Awal di atas dan tercatat pada riwayat di bawah.</p>
+
+                <form onsubmit="handleAddLog(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Drop</label>
+                        <input type="date" id="log-date" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-blue-700 mb-1">Tambah V.2000</label>
+                        <input type="number" id="log-v2000" min="0" value="0" onfocus="this.select()" class="w-full px-3 py-2 text-sm font-bold text-center bg-blue-50/50 border border-blue-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-indigo-700 mb-1">Tambah V.3000</label>
+                        <input type="number" id="log-v3000" min="0" value="0" onfocus="this.select()" class="w-full px-3 py-2 text-sm font-bold text-center bg-indigo-50/50 border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-purple-700 mb-1">Tambah V.5000</label>
+                        <input type="number" id="log-v5000" min="0" value="0" onfocus="this.select()" class="w-full px-3 py-2 text-sm font-bold text-center bg-purple-50/50 border border-purple-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan</label>
+                        <input type="text" id="log-note" placeholder="Contoh: Drop siang" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Tambah Stok</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 4. RIWAYAT PENAMBAHAN VOUCHER BULAN BERJALAN -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Riwayat Penambahan Voucher (Drop Stok Bulan Ini)</h3>
+                    <span id="detail-log-count-badge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-700">0 Riwayat</span>
+                </div>
+                <div class="table-container overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-800 text-white text-xs uppercase">
+                            <tr>
+                                <th class="py-3 px-4">Tanggal</th>
+                                <th class="py-3 px-2 text-center">V.2000</th>
+                                <th class="py-3 px-2 text-center">V.3000</th>
+                                <th class="py-3 px-2 text-center">V.5000</th>
+                                <th class="py-3 px-3 text-center">Total Pcs</th>
+                                <th class="py-3 px-3 text-right">Nilai Kotor</th>
+                                <th class="py-3 px-3 text-right">Potensi Laba</th>
+                                <th class="py-3 px-4">Keterangan</th>
+                                <th class="py-3 px-3 text-center no-print">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detail-log-tbody" class="divide-y divide-slate-200"></tbody>
+                        <tfoot id="detail-log-tfoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300"></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5. ARSIP RIWAYAT TUTUP BUKU BULANAN -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Arsip Riwayat Tutup Buku Bulanan</h3>
+                    <span id="detail-history-count-badge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">0 Periode</span>
+                </div>
+                <div class="table-container overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-800 text-white text-xs uppercase">
+                            <tr>
+                                <th class="py-3 px-4">Tanggal Tutup Buku</th>
+                                <th class="py-3 px-3 text-center">Stok Awal</th>
+                                <th class="py-3 px-3 text-center">Sisa Stok</th>
+                                <th class="py-3 px-3 text-center">Rincian Terjual (2/3/5)</th>
+                                <th class="py-3 px-3 text-center">Total Terjual</th>
+                                <th class="py-3 px-4 text-right">Setoran Kotor</th>
+                                <th class="py-3 px-4 text-right">Keuntungan</th>
+                                <th class="py-3 px-3 text-center no-print">Cetak Bukti</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detail-history-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    </div> <!-- END #app-wrapper -->
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: TAMBAH KEDAI BARU                 -->
+    <!-- ========================================== -->
+    <div id="modal-add-kedai" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Tambah Kedai Baru</h3>
+                <button type="button" onclick="closeModal('modal-add-kedai')" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddKedai(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kedai</label>
+                    <input type="text" id="new-kedai-name" required placeholder="Contoh: Kedai Pak RT" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900">
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-blue-700 mb-1">Awal V.2000</label>
+                        <input type="number" id="new-kedai-v2000" min="0" value="0" onfocus="this.select()" class="w-full px-3 py-2 text-sm text-center font-bold bg-blue-50/50 border border-blue-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-indigo-700 mb-1">Awal V.3000</label>
+                        <input type="number" id="new-kedai-v3000" min="0" value="0" onfocus="this.select()" class="w-full px-3 py-2 text-sm text-center font-bold bg-indigo-50/50 border border-indigo-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-purple-700 mb-1">Awal V.5000</label>
+                        <input type="number" id="new-kedai-v5000" min="0" value="0" onfocus="this.select()" class="w-full px-3 py-2 text-sm text-center font-bold bg-purple-50/50 border border-purple-200 rounded-xl">
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-add-kedai')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white">Simpan Kedai</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: PENGATURAN AKUN, HARGA & LABA     -->
+    <!-- ========================================== -->
+    <div id="modal-settings" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Pengaturan Akun Login, Harga & Laba</h3>
+                <button type="button" onclick="closeModal('modal-settings')" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveSettings(event)" class="p-5 space-y-4">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Akun Login Admin (Tersimpan di Database)</span>
+                    </p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Username Baru</label>
+                            <input type="text" id="set-username" required class="w-full px-3 py-2 text-sm font-semibold bg-white border border-slate-300 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru</label>
+                            <input type="text" id="set-password" required class="w-full px-3 py-2 text-sm font-semibold bg-white border border-slate-300 rounded-xl">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Harga V.2000</label>
+                        <input type="number" id="set-p2000" min="0" required class="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Harga V.3000</label>
+                        <input type="number" id="set-p3000" min="0" required class="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Harga V.5000</label>
+                        <input type="number" id="set-p5000" min="0" required class="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-emerald-700 mb-1">Keuntungan Bersih per Voucher Terjual (Rp)</label>
+                    <input type="number" id="set-profit" min="0" required class="w-full px-3.5 py-2.5 text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-xl">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-settings')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Simpan Pengaturan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: KONFIRMASI AKSI                   -->
+    <!-- ========================================== -->
+    <div id="modal-confirm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-slate-900" id="confirm-title">Konfirmasi</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1" id="confirm-message">Apakah Anda yakin?</p>
+            </div>
+            <div class="flex items-center justify-center gap-2 pt-2">
+                <button type="button" onclick="closeModal('modal-confirm')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 border border-slate-200">Batal</button>
+                <button type="button" id="confirm-yes-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: KONFIGURASI GOOGLE SHEETS (DB)    -->
+    <!-- ========================================== -->
+    <div id="modal-sheet-config" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i data-lucide="database" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Database Google Sheets (Spreadsheets V2)</h3>
+                        <p class="text-xs text-slate-500">Simpan akun login, data kedai, stok, dan tutup buku langsung ke Spreadsheet Anda</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-sheet-config')" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm">
+                <form onsubmit="handleSaveSheetUrl(event)" class="space-y-3 bg-emerald-50/60 p-4 rounded-xl border border-emerald-200">
+                    <label class="block font-bold text-emerald-950">URL Web App Google Apps Script:</label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="url" id="sheet-webapp-url-input" placeholder="https://script.google.com/macros/s/...../exec"
+                            class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shrink-0 transition">
+                            Simpan & Hubungkan
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <p class="text-[11px] text-emerald-800">
+                            Tautan disimpan otomatis & ditanamkan ke kode halaman agar tidak perlu diisi ulang saat refresh.
+                        </p>
+                    </div>
+                </form>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-slate-800">Kode Google Apps Script (Database Baru V2):</h4>
+                        <button type="button" onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Salin Kode Apps Script</span>
+                        </button>
+                    </div>
+                    <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <li>Buka <strong>Google Sheets</strong> baru Anda &rarr; klik menu <strong>Ekstensi &rarr; Apps Script</strong>.</li>
+                        <li>Hapus kode lama, tempel kode di bawah ini, lalu klik ikon <strong>Simpan</strong>.</li>
+                        <li>Klik <strong>Terapkan (Deploy) &rarr; Deployment baru &rarr; Aplikasi web</strong>.</li>
+                        <li>Setel <em>Yang memiliki akses</em> menjadi <strong>Siapa saja (Anyone)</strong> &rarr; klik <strong>Terapkan</strong>, lalu salin URL-nya ke kotak di atas.</li>
+                    </ol>
+                    <textarea id="apps-script-code-box" readonly rows="10" class="w-full p-3 text-[11px] font-mono bg-slate-900 text-emerald-300 rounded-xl border border-slate-700 focus:outline-none">// DATABASE BARU PEMBUKUAN VOUCHER TQNET MALAMPAH (V2 - DENGAN TAB AKUN & KEDAI)
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var dbSheet = ss.getSheetByName('DB_JSON') || ss.insertSheet('DB_JSON');
+  var raw = dbSheet.getRange('A1').getValue();
+  var output = raw ? raw : JSON.stringify({ empty: true });
+  return ContentService.createTextOutput(output).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // 1. Simpan state lengkap di sheet tersembunyi DB_JSON untuk sinkronisasi instan
+    var dbSheet = ss.getSheetByName('DB_JSON') || ss.insertSheet('DB_JSON');
+    dbSheet.getRange('A1').setValue(JSON.stringify(payload));
+    try { dbSheet.hideSheet(); } catch (err) {}
+
+    // 2. Sheet "Pengaturan_Akun" (Menyimpan Username, Password, Harga & Laba)
+    var cfgSheet = ss.getSheetByName('Pengaturan_Akun') || ss.insertSheet('Pengaturan_Akun');
+    cfgSheet.clear();
+    cfgSheet.appendRow(['Parameter', 'Nilai']);
+    var auth = payload.auth || { username: 'admin', password: '******' };
+    var p = payload.settings || { price2000: 2000, price3000: 3000, price5000: 5000, profitPerVoucher: 500 };
+    cfgSheet.appendRow(['Username Login', auth.username]);
+    cfgSheet.appendRow(['Password Login', auth.password]);
+    cfgSheet.appendRow(['Harga Voucher 2.000', p.price2000]);
+    cfgSheet.appendRow(['Harga Voucher 3.000', p.price3000]);
+    cfgSheet.appendRow(['Harga Voucher 5.000', p.price5000]);
+    cfgSheet.appendRow(['Keuntungan / Voucher', p.profitPerVoucher]);
+    cfgSheet.appendRow(['Terakhir Diperbarui', payload.updatedAt || new Date().toISOString()]);
+
+    // 3. Sheet "Data_Kedai" (Rekapitulasi Stok Awal, Sisa, Terjual, Setoran & Laba)
+    var rekap = ss.getSheetByName('Data_Kedai') || ss.insertSheet('Data_Kedai');
+    rekap.clear();
+    rekap.appendRow(['ID Kedai', 'Nama Kedai', 'Stok Awal V.2000', 'Stok Awal V.3000', 'Stok Awal V.5000', 'Sisa V.2000', 'Sisa V.3000', 'Sisa V.5000', 'Terjual V.2000', 'Terjual V.3000', 'Terjual V.5000', 'Total Terjual (Pcs)', 'Setoran Kotor (Rp)', 'Keuntungan Bersih (Rp)']);
+    (payload.kedaiList || []).forEach(function(k) {
+      var s2 = Math.max(0, (Number(k.init2000)||0) - (Number(k.rem2000)||0));
+      var s3 = Math.max(0, (Number(k.init3000)||0) - (Number(k.rem3000)||0));
+      var s5 = Math.max(0, (Number(k.init5000)||0) - (Number(k.rem5000)||0));
+      var tot = s2 + s3 + s5;
+      var rev = (s2 * p.price2000) + (s3 * p.price3000) + (s5 * p.price5000);
+      var prof = tot * p.profitPerVoucher;
+      rekap.appendRow([k.id, k.name, k.init2000, k.init3000, k.init5000, k.rem2000, k.rem3000, k.rem5000, s2, s3, s5, tot, rev, prof]);
+    });
+
+    // 4. Sheet "Log_Penambahan" (Riwayat Drop Stok ke Kedai)
+    var logSheet = ss.getSheetByName('Log_Penambahan') || ss.insertSheet('Log_Penambahan');
+    logSheet.clear();
+    logSheet.appendRow(['ID Log', 'Tanggal', 'ID Kedai', 'Nama Kedai', 'Tambah V.2000', 'Tambah V.3000', 'Tambah V.5000', 'Total Tambah (Pcs)', 'Keterangan']);
+    var kedaiMap = {};
+    (payload.kedaiList || []).forEach(function(k) { kedaiMap[k.id] = k.name; });
+    (payload.logs || []).forEach(function(l) {
+      var tPcs = (Number(l.add2000)||0) + (Number(l.add3000)||0) + (Number(l.add5000)||0);
+      logSheet.appendRow([l.id, l.date, l.kedaiId, kedaiMap[l.kedaiId] || '-', l.add2000, l.add3000, l.add5000, tPcs, l.note || '']);
+    });
+
+    // 5. Sheet "Arsip_Tutup_Buku" (Riwayat Tutup Buku Bulanan)
+    var histSheet = ss.getSheetByName('Arsip_Tutup_Buku') || ss.insertSheet('Arsip_Tutup_Buku');
+    histSheet.clear();
+    histSheet.appendRow(['ID Arsip', 'Tanggal Tutup Buku', 'Nama Kedai', 'Stok Awal Total', 'Sisa Total', 'Terjual V.2000', 'Terjual V.3000', 'Terjual V.5000', 'Total Terjual', 'Setoran Kotor (Rp)', 'Keuntungan Bersih (Rp)']);
+    (payload.monthlyHistory || []).forEach(function(h) {
+      histSheet.appendRow([h.id, h.closedAt, kedaiMap[h.kedaiId] || '-', h.initTotal, h.remTotal, h.sold2000, h.sold3000, h.sold5000, h.totalSoldPcs, h.revenue, h.profit]);
+    });
+
+    // Hapus Sheet1 bawaan jika masih kosong & ada sheet lain
+    var defaultSheet = ss.getSheetByName('Sheet1');
+    if (defaultSheet && ss.getSheets().length > 1 && defaultSheet.getLastRow() === 0) {
+      try { ss.deleteSheet(defaultSheet); } catch (eDel) {}
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', version: 'v2' })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC & DATABASE    -->
+    <!-- ========================================== -->
+    <script>
+        // =========================================================================
+        // KONFIGURASI DATABASE GOOGLE SHEETS (SPREADSHEETS)
+        // Tempelkan URL Web App (/exec) dari Google Apps Script di dalam tanda kutip
+        // di bawah ini sebelum mengupload file ke GitHub sebagai index.html:
+        // Contoh: let GOOGLE_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx.../exec";
+        // =========================================================================
+        let GOOGLE_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzBZXX8ggT334eH9SeVw5CDTAs05YyAL4ALwuwR2Lhin9E4Dmrfp5zzEirPwUB4JdJfXw/exec";
+
+        const URL_STORAGE_KEY = 'tqnet_malampah_sheets_url_v2';
+        const CACHE_STORAGE_KEY = 'tqnet_malampah_cache_v2';
+        const SESSION_AUTH_KEY = 'tqnet_malampah_logged_in_v2';
+
+        const DEFAULT_DATA = {
+            auth: {
+                username: 'admin',
+                password: '******'
+            },
+            settings: {
+                price2000: 2000,
+                price3000: 3000,
+                price5000: 5000,
+                profitPerVoucher: 500
+            },
+            kedaiList: [
+                { id: 'k1', name: 'Kedai Simpang Tiga', init2000: 50, init3000: 30, init5000: 20, rem2000: 10, rem3000: 5, rem5000: 5 },
+                { id: 'k2', name: 'Warung Kopi Malampah', init2000: 60, init3000: 40, init5000: 25, rem2000: 15, rem3000: 10, rem5000: 5 }
+            ],
+            logs: [],
+            monthlyHistory: []
+        };
+
+        let appState = loadInitialState();
+        let selectedKedaiId = null;
+        let activeTab = 'daftar';
+
+        function loadInitialState() {
+            try {
+                const cached = localStorage.getItem(CACHE_STORAGE_KEY);
+                if (cached) {
+                    const parsed = JSON.parse(cached);
+                    if (parsed && Array.isArray(parsed.kedaiList)) {
+                        return {
+                            auth: parsed.auth || JSON.parse(JSON.stringify(DEFAULT_DATA.auth)),
+                            settings: parsed.settings || JSON.parse(JSON.stringify(DEFAULT_DATA.settings)),
+                            kedaiList: parsed.kedaiList,
+                            logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+                            monthlyHistory: Array.isArray(parsed.monthlyHistory) ? parsed.monthlyHistory : []
+                        };
+                    }
+                }
+            } catch (err) {
+                console.warn('Gagal membaca cache lokal:', err);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function persistSheetUrl(url) {
+            const cleanUrl = (url || '').trim();
+            GOOGLE_SHEETS_WEBAPP_URL = cleanUrl;
+            try {
+                if (cleanUrl) {
+                    localStorage.setItem(URL_STORAGE_KEY, cleanUrl);
+                    sessionStorage.setItem(URL_STORAGE_KEY, cleanUrl);
+                } else {
+                    localStorage.removeItem(URL_STORAGE_KEY);
+                    sessionStorage.removeItem(URL_STORAGE_KEY);
+                }
+            } catch (err) {
+                console.warn('Gagal menyimpan URL ke storage:', err);
+            }
+        }
+
+        // Mendukung penyimpanan URL di localStorage, sessionStorage, maupun parameter URL (?sheet_url=...)
+        function getSheetWebAppUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const paramUrl = (params.get('sheet_url') || '').trim();
+                if (paramUrl) {
+                    persistSheetUrl(paramUrl);
+                    return paramUrl;
+                }
+            } catch (err) {}
+
+            try {
+                const localUrl = (localStorage.getItem(URL_STORAGE_KEY) || '').trim();
+                if (localUrl) {
+                    GOOGLE_SHEETS_WEBAPP_URL = localUrl;
+                    return localUrl;
+                }
+            } catch (err) {}
+
+            try {
+                const sessionUrl = (sessionStorage.getItem(URL_STORAGE_KEY) || '').trim();
+                if (sessionUrl) {
+                    GOOGLE_SHEETS_WEBAPP_URL = sessionUrl;
+                    return sessionUrl;
+                }
+            } catch (err) {}
+
+            return (GOOGLE_SHEETS_WEBAPP_URL || '').trim();
+        }
+
+        function togglePasswordVisibility(inputId, btnEl) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const isPwd = input.type === 'password';
+            input.type = isPwd ? 'text' : 'password';
+            if (btnEl) {
+                btnEl.innerHTML = `<i data-lucide="${isPwd ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+            }
+        }
+
+        function showMainApp() {
+            const loginScreen = document.getElementById('login-screen');
+            const appWrapper = document.getElementById('app-wrapper');
+            if (loginScreen) loginScreen.classList.add('hidden');
+            if (appWrapper) appWrapper.classList.remove('hidden');
+            renderAll();
+            syncFromGoogleSheet(false, false);
+        }
+
+        function showLoginScreen() {
+            const loginScreen = document.getElementById('login-screen');
+            const appWrapper = document.getElementById('app-wrapper');
+            const errBox = document.getElementById('login-error-box');
+            if (errBox) errBox.classList.add('hidden');
+            if (appWrapper) appWrapper.classList.add('hidden');
+            if (loginScreen) loginScreen.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const usernameInput = (document.getElementById('login-username').value || '').trim();
+            const passwordInput = (document.getElementById('login-password').value || '').trim();
+            const remember = document.getElementById('login-remember')?.checked;
+            const errBox = document.getElementById('login-error-box');
+            const errText = document.getElementById('login-error-text');
+
+            // Sinkronisasi data terbaru dari Google Sheets sebelum memvalidasi akun (jika akun belum diubah lokal)
+            if (getSheetWebAppUrl()) {
+                await syncFromGoogleSheet(false, true);
+            }
+
+            const validUser = String((appState.auth && appState.auth.username) || DEFAULT_DATA.auth.username).trim();
+            const validPass = String((appState.auth && appState.auth.password) || DEFAULT_DATA.auth.password).trim();
+
+            if (usernameInput === validUser && passwordInput === validPass) {
+                try {
+                    if (remember) {
+                        localStorage.setItem(SESSION_AUTH_KEY, '1');
+                    } else {
+                        sessionStorage.setItem(SESSION_AUTH_KEY, '1');
+                        localStorage.removeItem(SESSION_AUTH_KEY);
+                    }
+                } catch (err) {}
+
+                if (errBox) errBox.classList.add('hidden');
+                showMainApp();
+                showToast(`Selamat datang, ${validUser}!`);
+            } else {
+                if (errText) errText.textContent = 'Username atau password salah!';
+                if (errBox) errBox.classList.remove('hidden');
+                lucide.createIcons();
+            }
+        }
+
+        function handleLogout() {
+            try {
+                localStorage.removeItem(SESSION_AUTH_KEY);
+                sessionStorage.removeItem(SESSION_AUTH_KEY);
+            } catch (err) {}
+            const passInput = document.getElementById('login-password');
+            if (passInput) passInput.value = '';
+            showLoginScreen();
+            showToast('Anda telah keluar dari aplikasi.', 'info');
+        }
+
+        function checkAuthSession() {
+            let isLoggedIn = false;
+            try {
+                isLoggedIn = localStorage.getItem(SESSION_AUTH_KEY) === '1' || sessionStorage.getItem(SESSION_AUTH_KEY) === '1';
+            } catch (err) {}
+
+            if (isLoggedIn) {
+                showMainApp();
+            } else {
+                showLoginScreen();
+                if (getSheetWebAppUrl()) {
+                    syncFromGoogleSheet(false, true);
+                }
+            }
+        }
+
+        function updateSyncStatus(mode, text) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-text');
+            if (label) label.textContent = text;
+            if (!dot) return;
+            dot.className = 'w-2 h-2 rounded-full ' + (
+                mode === 'connected' ? 'bg-emerald-500' :
+                mode === 'saving' ? 'bg-amber-500 animate-ping' :
+                'bg-rose-500'
+            );
+        }
+
+        async function saveState() {
+            try {
+                localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {}
+
+            const webAppUrl = getSheetWebAppUrl();
+            if (!webAppUrl) {
+                updateSyncStatus('warning', 'Tersimpan di browser (URL Google Sheets belum diisi)');
+                return;
+            }
+
+            updateSyncStatus('saving', 'Menyimpan ke Google Sheets...');
+            try {
+                appState.updatedAt = new Date().toISOString();
+                await fetch(webAppUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(appState)
+                });
+                updateSyncStatus('connected', 'Terhubung ke Google Sheets');
+            } catch (err) {
+                updateSyncStatus('warning', 'Tersimpan lokal (Gagal kirim ke Sheets)');
+            }
+        }
+
+        // Ambil Data dari Google Sheets (dengan fallback JSONP jika fetch diblokir CORS/sandbox)
+        function fetchSheetDataViaJsonp(webAppUrl, timeoutMs = 8000) {
+            return new Promise((resolve, reject) => {
+                const callbackName = 'tqnetSheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const script = document.createElement('script');
+                let settled = false;
+
+                const cleanup = () => {
+                    try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+                    if (script && script.parentNode) {
+                        script.parentNode.removeChild(script);
+                    }
+                };
+
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        cleanup();
+                        reject(new Error('JSONP timeout'));
+                    }
+                }, timeoutMs);
+
+                window[callbackName] = function(data) {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timer);
+                        cleanup();
+                        resolve(data);
+                    }
+                };
+
+                const sep = webAppUrl.indexOf('?') > -1 ? '&' : '?';
+                script.src = `${webAppUrl}${sep}callback=${encodeURIComponent(callbackName)}&_t=${Date.now()}`;
+                script.onerror = function() {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timer);
+                        cleanup();
+                        reject(new Error('JSONP script load error'));
+                    }
+                };
+
+                (document.head || document.documentElement).appendChild(script);
+            });
+        }
+
+        // Ambil Data dari Google Sheets
+        async function syncFromGoogleSheet(showNotification = false, silentLoginSync = false) {
+            const webAppUrl = getSheetWebAppUrl();
+            if (!webAppUrl) {
+                updateSyncStatus('warning', 'Belum terhubung Google Sheets (Klik tombol Database Sheets)');
+                if (!silentLoginSync) renderAll();
+                return;
+            }
+
+            updateSyncStatus('saving', 'Mengambil data dari Google Sheets...');
+            try {
+                let data = null;
+                try {
+                    const res = await fetch(webAppUrl, { method: 'GET', cache: 'no-store' });
+                    if (!res.ok) {
+                        throw new Error('HTTP ' + res.status);
+                    }
+                    data = await res.json();
+                } catch (fetchErr) {
+                    // Fallback ke JSONP bila fetch terblokir CORS / iframe sandbox
+                    data = await fetchSheetDataViaJsonp(webAppUrl);
+                }
+
+                if (data && data.empty) {
+                    // Spreadsheet baru masih kosong, unggah struktur database awal
+                    await saveState();
+                } else if (data && Array.isArray(data.kedaiList)) {
+                    appState = {
+                        auth: data.auth || appState.auth || JSON.parse(JSON.stringify(DEFAULT_DATA.auth)),
+                        settings: data.settings || JSON.parse(JSON.stringify(DEFAULT_DATA.settings)),
+                        kedaiList: data.kedaiList,
+                        logs: Array.isArray(data.logs) ? data.logs : [],
+                        monthlyHistory: Array.isArray(data.monthlyHistory) ? data.monthlyHistory : []
+                    };
+                    try {
+                        localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appState));
+                    } catch (e) {}
+                }
+
+                updateSyncStatus('connected', 'Terhubung ke Google Sheets');
+                if (!silentLoginSync) renderAll();
+                if (showNotification) {
+                    showToast('Data berhasil dimuat dari Google Sheets!');
+                }
+            } catch (err) {
+                updateSyncStatus('warning', 'Mode Cache Lokal (Sinkronisasi Sheets tertunda)');
+                if (!silentLoginSync) renderAll();
+                if (showNotification) {
+                    showToast('Gagal memuat dari Google Sheets. Pastikan Web App di-deploy "Anyone" & doGet mendukung JSON/JSONP.', 'error');
+                }
+            }
+        }
+
+        function openSheetConfigModal() {
+            const input = document.getElementById('sheet-webapp-url-input');
+            if (input) input.value = getSheetWebAppUrl();
+            openModal('modal-sheet-config');
+            lucide.createIcons();
+        }
+
+        async function handleSaveSheetUrl(e) {
+            e.preventDefault();
+            const input = document.getElementById('sheet-webapp-url-input');
+            const url = (input.value || '').trim();
+            if (url) {
+                persistSheetUrl(url);
+                closeModal('modal-sheet-config');
+                await syncFromGoogleSheet(true);
+            } else {
+                GOOGLE_SHEETS_WEBAPP_URL = "";
+                try { localStorage.removeItem(URL_STORAGE_KEY); } catch (e) {}
+                try { sessionStorage.removeItem(URL_STORAGE_KEY); } catch (e) {}
+                closeModal('modal-sheet-config');
+                updateSyncStatus('warning', 'URL Google Sheets dihapus (Mode Lokal)');
+                showToast('Koneksi Google Sheets dilepas', 'info');
+            }
+        }
+
+        function copyAppsScriptCode() {
+            const textarea = document.getElementById('apps-script-code-box');
+            if (!textarea) return;
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('Kode Google Apps Script berhasil disalin!');
+        }
+
+        // Format Angka ke Rupiah
+        function formatRupiah(num) {
+            return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+        }
+
+        // Format Tanggal YYYY-MM-DD ke format Indonesia
+        function formatDateID(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${parts[2]} ${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
+        }
+
+        // Tampilkan Notifikasi Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bgColor = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300`;
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Hitung Tambahan Stok per Kedai dari Log
+        function getAddedStockForKedai(kedaiId) {
+            return appState.logs.reduce((acc, log) => {
+                if (log.kedaiId === kedaiId) {
+                    acc.add2000 += Number(log.add2000) || 0;
+                    acc.add3000 += Number(log.add3000) || 0;
+                    acc.add5000 += Number(log.add5000) || 0;
+                }
+                return acc;
+            }, { add2000: 0, add3000: 0, add5000: 0 });
+        }
+
+        // Hitung Seluruh Metrik per Kedai dan Keseluruhan
+        // Mekanisme baru: Penambahan stok langsung ditambahkan ke init2000/3000/5000 (Stok Awal Aktif)
+        function calculateAllMetrics() {
+            const { price2000, price3000, price5000, profitPerVoucher } = appState.settings;
+            
+            let grand = {
+                init2000: 0, init3000: 0, init5000: 0,
+                add2000: 0, add3000: 0, add5000: 0,
+                rem2000: 0, rem3000: 0, rem5000: 0,
+                sold2000: 0, sold3000: 0, sold5000: 0,
+                totalSoldPcs: 0,
+                totalRevenue: 0,
+                totalProfit: 0,
+                totalRemainingPcs: 0,
+                totalRemainingValue: 0
+            };
+
+            const kedaiMetrics = appState.kedaiList.map(k => {
+                const added = getAddedStockForKedai(k.id);
+                
+                // Stok Awal Aktif sudah mencakup penambahan stok
+                const totStock2000 = Number(k.init2000) || 0;
+                const totStock3000 = Number(k.init3000) || 0;
+                const totStock5000 = Number(k.init5000) || 0;
+
+                const rem2000 = Number(k.rem2000) || 0;
+                const rem3000 = Number(k.rem3000) || 0;
+                const rem5000 = Number(k.rem5000) || 0;
+
+                // Cek validasi jika sisa > stok awal aktif
+                const err2000 = rem2000 > totStock2000;
+                const err3000 = rem3000 > totStock3000;
+                const err5000 = rem5000 > totStock5000;
+
+                const sold2000 = Math.max(0, totStock2000 - rem2000);
+                const sold3000 = Math.max(0, totStock3000 - rem3000);
+                const sold5000 = Math.max(0, totStock5000 - rem5000);
+
+                const totalSoldPcs = sold2000 + sold3000 + sold5000;
+                const revenue = (sold2000 * price2000) + (sold3000 * price3000) + (sold5000 * price5000);
+                const profit = totalSoldPcs * profitPerVoucher;
+
+                // Akumulasi ke Grand Total
+                grand.init2000 += totStock2000;
+                grand.init3000 += totStock3000;
+                grand.init5000 += totStock5000;
+
+                grand.add2000 += added.add2000;
+                grand.add3000 += added.add3000;
+                grand.add5000 += added.add5000;
+
+                grand.rem2000 += rem2000;
+                grand.rem3000 += rem3000;
+                grand.rem5000 += rem5000;
+
+                grand.sold2000 += sold2000;
+                grand.sold3000 += sold3000;
+                grand.sold5000 += sold5000;
+
+                grand.totalSoldPcs += totalSoldPcs;
+                grand.totalRevenue += revenue;
+                grand.totalProfit += profit;
+
+                grand.totalRemainingPcs += (rem2000 + rem3000 + rem5000);
+                grand.totalRemainingValue += (rem2000 * price2000) + (rem3000 * price3000) + (rem5000 * price5000);
+
+                return {
+                    ...k,
+                    added,
+                    totStock2000, totStock3000, totStock5000,
+                    sold2000, sold3000, sold5000,
+                    err2000, err3000, err5000,
+                    totalSoldPcs,
+                    revenue,
+                    profit
+                };
+            });
+
+            return { kedaiMetrics, grand };
+        }
+        // Render Detail Lengkap untuk 1 Kedai Terpilih (Tabel Stok Awal & Tabel Sisa Terpisah)
+        function renderSelectedKedaiDetail(k) {
+            const { price2000, price3000, price5000, profitPerVoucher } = appState.settings;
+
+            // Update Label Tab & Header Kedai
+            document.getElementById('tab-detail-label').textContent = k.name;
+            document.getElementById('detail-kedai-name-input').value = k.name;
+            document.getElementById('form-target-kedai-name').textContent = k.name;
+
+            // Update KPI Khusus Kedai Terpilih
+            document.getElementById('detail-kpi-sold').textContent = `${k.totalSoldPcs.toLocaleString('id-ID')} Pcs`;
+            document.getElementById('detail-kpi-sold-breakdown').textContent = `V.2000: ${k.sold2000} | V.3000: ${k.sold3000} | V.5000: ${k.sold5000}`;
+            document.getElementById('detail-kpi-revenue').textContent = formatRupiah(k.revenue);
+            document.getElementById('detail-kpi-profit').textContent = formatRupiah(k.profit);
+            document.getElementById('detail-kpi-profit-note').textContent = `${formatRupiah(profitPerVoucher)} × ${k.totalSoldPcs.toLocaleString('id-ID')} voucher terjual`;
+
+            const categories = [
+                {
+                    label: 'Voucher 2.000',
+                    badge: 'bg-blue-100 text-blue-800',
+                    price: price2000,
+                    initField: 'init2000',
+                    remField: 'rem2000',
+                    initVal: k.totStock2000,
+                    remVal: k.rem2000,
+                    err: k.err2000,
+                    soldVal: k.sold2000,
+                    revVal: k.sold2000 * price2000,
+                    profitVal: k.sold2000 * profitPerVoucher
+                },
+                {
+                    label: 'Voucher 3.000',
+                    badge: 'bg-indigo-100 text-indigo-800',
+                    price: price3000,
+                    initField: 'init3000',
+                    remField: 'rem3000',
+                    initVal: k.totStock3000,
+                    remVal: k.rem3000,
+                    err: k.err3000,
+                    soldVal: k.sold3000,
+                    revVal: k.sold3000 * price3000,
+                    profitVal: k.sold3000 * profitPerVoucher
+                },
+                {
+                    label: 'Voucher 5.000',
+                    badge: 'bg-purple-100 text-purple-800',
+                    price: price5000,
+                    initField: 'init5000',
+                    remField: 'rem5000',
+                    initVal: k.totStock5000,
+                    remVal: k.rem5000,
+                    err: k.err5000,
+                    soldVal: k.sold5000,
+                    revVal: k.sold5000 * price5000,
+                    profitVal: k.sold5000 * profitPerVoucher
+                }
+            ];
+
+            // 1. Render Tabel Stok Awal Aktif (Terpisah)
+            const initTbody = document.getElementById('detail-init-stock-tbody');
+            initTbody.innerHTML = categories.map(r => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-4">
+                        <span class="px-2.5 py-1 rounded-lg font-bold text-xs ${r.badge}">${r.label}</span>
+                    </td>
+                    <td class="p-2 bg-amber-50/60 text-center">
+                        <input type="number" min="0" value="${r.initVal}" onfocus="this.select()"
+                            onchange="updateKedaiField('${k.id}', '${r.initField}', this.value)"
+                            class="w-24 text-center font-bold text-amber-950 bg-amber-100/80 hover:bg-amber-100 focus:bg-white border border-amber-300 rounded-lg py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </td>
+                    <td class="py-3 px-4 text-right font-semibold text-slate-700">
+                        ${formatRupiah(r.initVal * r.price)}
+                    </td>
+                </tr>
+            `).join('');
+
+            const totInitPcs = k.totStock2000 + k.totStock3000 + k.totStock5000;
+            const totInitVal = (k.totStock2000 * price2000) + (k.totStock3000 * price3000) + (k.totStock5000 * price5000);
+            document.getElementById('detail-init-stock-tfoot').innerHTML = `
+                <tr>
+                    <td class="py-3 px-4 uppercase text-xs">Total Stok Awal Aktif</td>
+                    <td class="py-3 px-4 text-center text-amber-900">${totInitPcs} Pcs</td>
+                    <td class="py-3 px-4 text-right">${formatRupiah(totInitVal)}</td>
+                </tr>
+            `;
+
+            // 2. Render Tabel Input Sisa Voucher & Hitungan Bulanan (Terpisah)
+            const remTbody = document.getElementById('detail-rem-stock-tbody');
+            remTbody.innerHTML = categories.map(r => `
+                <tr class="hover:bg-slate-50 transition ${r.err ? 'bg-rose-50/40' : ''}">
+                    <td class="py-3 px-4">
+                        <span class="px-2.5 py-1 rounded-lg font-bold text-xs ${r.badge}">${r.label}</span>
+                    </td>
+                    <td class="py-3 px-3 text-center font-semibold text-slate-700">
+                        ${r.initVal} Pcs
+                    </td>
+                    <td class="p-2 bg-sky-50/60 text-center">
+                        <input type="number" min="0" value="${r.remVal}" onfocus="this.select()"
+                            onchange="updateKedaiField('${k.id}', '${r.remField}', this.value)"
+                            title="${r.err ? 'Peringatan: Sisa melebihi stok awal (' + r.initVal + ')' : 'Input sisa voucher di kedai'}"
+                            class="w-24 text-center font-bold ${r.err ? 'bg-rose-100 text-rose-800 border-rose-500 ring-1 ring-rose-500' : 'text-sky-950 bg-sky-100/80 hover:bg-sky-100 border-sky-300'} focus:bg-white border rounded-lg py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </td>
+                    <td class="py-3 px-3 text-center bg-emerald-50/40 font-extrabold text-slate-900">
+                        ${r.soldVal} Pcs
+                    </td>
+                    <td class="py-3 px-4 text-right font-semibold text-slate-800">
+                        ${formatRupiah(r.revVal)}
+                    </td>
+                    <td class="py-3 px-4 text-right font-bold text-emerald-700 bg-emerald-50/60">
+                        ${formatRupiah(r.profitVal)}
+                    </td>
+                </tr>
+            `).join('');
+
+            const totRemPcs = k.rem2000 + k.rem3000 + k.rem5000;
+            document.getElementById('detail-rem-stock-tfoot').innerHTML = `
+                <tr>
+                    <td class="py-3 px-4 uppercase text-xs">Total Perhitungan Bulan Ini</td>
+                    <td class="py-3 px-3 text-center">${totInitPcs} Pcs</td>
+                    <td class="py-3 px-3 text-center text-sky-800">${totRemPcs} Pcs</td>
+                    <td class="py-3 px-3 text-center text-emerald-800">${k.totalSoldPcs} Pcs</td>
+                    <td class="py-3 px-4 text-right">${formatRupiah(k.revenue)}</td>
+                    <td class="py-3 px-4 text-right text-emerald-700 bg-emerald-100/70">${formatRupiah(k.profit)}</td>
+                </tr>
+            `;
+
+            // 3. Render Riwayat Penambahan Voucher & Arsip Tutup Buku
+            renderDetailLogsTable(k.id);
+            renderDetailHistoryTable(k.id);
+        }
+
+        // Render Tabel Arsip Tutup Buku Bulanan
+        function renderDetailHistoryTable(kedaiId) {
+            const tbody = document.getElementById('detail-history-tbody');
+            const histories = (appState.monthlyHistory || [])
+                .filter(h => h.kedaiId === kedaiId)
+                .sort((a, b) => b.closedAt.localeCompare(a.closedAt));
+
+            document.getElementById('detail-history-count-badge').textContent = `${histories.length} Periode`;
+
+            if (histories.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="py-6 text-center text-slate-500">
+                            Belum ada riwayat tutup buku bulanan untuk kedai ini.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = histories.map(h => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2.5 px-4 font-semibold text-slate-700">${formatDateID(h.closedAt)}</td>
+                    <td class="py-2.5 px-3 text-center text-slate-600">${h.initTotal} Pcs</td>
+                    <td class="py-2.5 px-3 text-center font-semibold text-sky-700">${h.remTotal} Pcs</td>
+                    <td class="py-2.5 px-3 text-center text-slate-600">${h.sold2000} / ${h.sold3000} / ${h.sold5000}</td>
+                    <td class="py-2.5 px-3 text-center font-bold text-slate-900">${h.totalSoldPcs} Pcs</td>
+                    <td class="py-2.5 px-4 text-right font-semibold text-slate-800">${formatRupiah(h.revenue)}</td>
+                    <td class="py-2.5 px-4 text-right font-bold text-emerald-700 bg-emerald-50/50">${formatRupiah(h.profit)}</td>
+                    <td class="py-2.5 px-3 text-center no-print">
+                        <button type="button" onclick="printMonthlyStatement('${h.id}')" title="Cetak Bukti Tutup Buku Periode Ini" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            <span>Cetak</span>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Render Keseluruhan Tampilan UI
+        function renderAll() {
+            const { kedaiMetrics, grand } = calculateAllMetrics();
+            const { price2000, price3000, price5000, profitPerVoucher } = appState.settings;
+
+            // Update Badge Tarif & Laba
+            document.getElementById('badge-p2000').textContent = formatRupiah(price2000);
+            document.getElementById('badge-p3000').textContent = formatRupiah(price3000);
+            document.getElementById('badge-p5000').textContent = formatRupiah(price5000);
+            document.getElementById('badge-profit').textContent = formatRupiah(profitPerVoucher);
+            document.getElementById('print-subtitle').textContent = `Tarif Voucher: ${formatRupiah(price2000)} / ${formatRupiah(price3000)} / ${formatRupiah(price5000)} | Keuntungan: ${formatRupiah(profitPerVoucher)} / Voucher`;
+            document.getElementById('print-date').textContent = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+            // Update KPI Cards Global
+            document.getElementById('kpi-total-sold').textContent = `${grand.totalSoldPcs.toLocaleString('id-ID')} Pcs`;
+            document.getElementById('kpi-sold-breakdown').textContent = `2rb: ${grand.sold2000} | 3rb: ${grand.sold3000} | 5rb: ${grand.sold5000}`;
+            document.getElementById('kpi-total-revenue').textContent = formatRupiah(grand.totalRevenue);
+            document.getElementById('kpi-total-profit').textContent = formatRupiah(grand.totalProfit);
+            document.getElementById('kpi-profit-note').textContent = `Laba ${formatRupiah(profitPerVoucher)} × ${grand.totalSoldPcs.toLocaleString('id-ID')} voucher`;
+            document.getElementById('kpi-total-remaining').textContent = `${grand.totalRemainingPcs.toLocaleString('id-ID')} Pcs`;
+            document.getElementById('kpi-remaining-value').textContent = `Nilai stok: ${formatRupiah(grand.totalRemainingValue)}`;
+
+            // Update Badge Jumlah Kedai
+            document.getElementById('badge-kedai-count').textContent = kedaiMetrics.length;
+
+            // Render Daftar Nama Kedai
+            renderKedaiList(kedaiMetrics);
+
+            // Render Detail Kedai jika sedang dibuka
+            if (selectedKedaiId) {
+                const selectedObj = kedaiMetrics.find(item => item.id === selectedKedaiId);
+                if (selectedObj) {
+                    renderSelectedKedaiDetail(selectedObj);
+                } else {
+                    selectedKedaiId = null;
+                    switchTab('daftar');
+                }
+            }
+
+            // Re-init icons
+            lucide.createIcons();
+        }
+
+        // Render Daftar Nama Kedai (Hanya Menampilkan Nama Kedai)
+        function renderKedaiList(kedaiMetrics) {
+            const grid = document.getElementById('kedai-list-grid');
+            const searchQuery = (document.getElementById('search-kedai').value || '').toLowerCase().trim();
+            const filtered = kedaiMetrics.filter(k => k.name.toLowerCase().includes(searchQuery));
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-10 text-center text-slate-500 text-sm">
+                        Belum ada kedai yang sesuai pencarian. Klik <strong>Tambah Kedai Baru</strong> untuk membuat.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((k, idx) => {
+                const isSelected = k.id === selectedKedaiId;
+                return `
+                    <button type="button" onclick="selectKedai('${k.id}')" 
+                        class="group text-left p-4 rounded-2xl border ${isSelected ? 'border-slate-900 bg-slate-900 text-white shadow-md' : 'border-slate-200 bg-slate-50/70 hover:bg-white hover:border-slate-400 hover:shadow-sm text-slate-800'} transition flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-xl ${isSelected ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-white text-slate-600 border border-slate-200 group-hover:bg-slate-900 group-hover:text-white'} text-xs font-bold flex items-center justify-center shrink-0 transition">
+                                ${idx + 1}
+                            </span>
+                            <span class="font-bold text-sm sm:text-base truncate">${escapeHtml(k.name)}</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 ${isSelected ? 'text-emerald-400' : 'text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5'} shrink-0 transition"></i>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Pilih Nama Kedai untuk Membuka Detail Stok, Input Terjual & Drop Stok
+        function selectKedai(kedaiId) {
+            selectedKedaiId = kedaiId;
+            switchTab('detail');
+            renderAll();
+        }
+
+        // Render Tabel Riwayat Penambahan Voucher Khusus Kedai Terpilih
+        function renderDetailLogsTable(kedaiId) {
+            const tbody = document.getElementById('detail-log-tbody');
+            const tfoot = document.getElementById('detail-log-tfoot');
+            const { price2000, price3000, price5000, profitPerVoucher } = appState.settings;
+
+            const kedaiLogs = [...appState.logs]
+                .filter(l => l.kedaiId === kedaiId)
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            document.getElementById('detail-log-count-badge').textContent = `${kedaiLogs.length} Riwayat`;
+
+            let tot2000 = 0, tot3000 = 0, tot5000 = 0, totPcs = 0, totGross = 0, totPotProfit = 0;
+
+            if (kedaiLogs.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-8 text-center text-slate-500">
+                            Belum ada riwayat penambahan stok untuk kedai ini.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = kedaiLogs.map(log => {
+                    const a2 = Number(log.add2000) || 0;
+                    const a3 = Number(log.add3000) || 0;
+                    const a5 = Number(log.add5000) || 0;
+                    const pcs = a2 + a3 + a5;
+                    const gross = (a2 * price2000) + (a3 * price3000) + (a5 * price5000);
+                    const potProfit = pcs * profitPerVoucher;
+
+                    tot2000 += a2;
+                    tot3000 += a3;
+                    tot5000 += a5;
+                    totPcs += pcs;
+                    totGross += gross;
+                    totPotProfit += potProfit;
+
+                    return `
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="py-2.5 px-4 text-slate-600 font-medium">${formatDateID(log.date)}</td>
+                            <td class="py-2.5 px-2 text-center font-semibold text-blue-700 bg-blue-50/40">${a2}</td>
+                            <td class="py-2.5 px-2 text-center font-semibold text-indigo-700 bg-indigo-50/40">${a3}</td>
+                            <td class="py-2.5 px-2 text-center font-semibold text-purple-700 bg-purple-50/40">${a5}</td>
+                            <td class="py-2.5 px-3 text-center font-bold text-slate-800">${pcs} Pcs</td>
+                            <td class="py-2.5 px-3 text-right text-slate-700">${formatRupiah(gross)}</td>
+                            <td class="py-2.5 px-3 text-right font-semibold text-emerald-700">${formatRupiah(potProfit)}</td>
+                            <td class="py-2.5 px-4 text-slate-500 max-w-[200px] truncate" title="${escapeHtml(log.note || '-')}">${escapeHtml(log.note || '-')}</td>
+                            <td class="py-2.5 px-3 text-center no-print">
+                                <button onclick="confirmDeleteLog('${log.id}')" title="Hapus Riwayat Ini" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="py-3 px-4 uppercase text-xs">Total Penambahan Bulan Ini</td>
+                    <td class="py-3 px-2 text-center text-blue-700">${tot2000}</td>
+                    <td class="py-3 px-2 text-center text-indigo-700">${tot3000}</td>
+                    <td class="py-3 px-2 text-center text-purple-700">${tot5000}</td>
+                    <td class="py-3 px-3 text-center">${totPcs} Pcs</td>
+                    <td class="py-3 px-3 text-right">${formatRupiah(totGross)}</td>
+                    <td class="py-3 px-3 text-right text-emerald-700">${formatRupiah(totPotProfit)}</td>
+                    <td colspan="2"></td>
+                </tr>
+            `;
+        }
+
+        // Navigasi Tab
+        function switchTab(tab) {
+            activeTab = tab;
+            const viewDaftar = document.getElementById('view-daftar');
+            const viewDetail = document.getElementById('view-detail');
+            const btnDaftar = document.getElementById('tab-btn-daftar');
+            const btnDetail = document.getElementById('tab-btn-detail');
+            const btnBack = document.getElementById('btn-back-daftar');
+
+            if (tab === 'daftar') {
+                viewDaftar.classList.remove('hidden');
+                viewDetail.classList.add('hidden');
+                btnDaftar.className = 'tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-slate-900 text-slate-900 bg-white flex items-center gap-2 shadow-xs transition';
+                btnDetail.className = 'tab-btn hidden px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition';
+                btnBack.classList.add('hidden');
+            } else {
+                viewDaftar.classList.add('hidden');
+                viewDetail.classList.remove('hidden');
+                btnDaftar.className = 'tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition';
+                btnDetail.className = 'tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-slate-900 text-slate-900 bg-white flex items-center gap-2 shadow-xs transition';
+                btnBack.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // Update Field Stok Awal / Sisa di Kedai Terpilih
+        function updateKedaiField(kedaiId, field, rawVal) {
+            const kedaiObj = appState.kedaiList.find(k => k.id === kedaiId);
+            if (!kedaiObj) return;
+            const numVal = Math.max(0, parseInt(rawVal, 10) || 0);
+            kedaiObj[field] = numVal;
+            saveState();
+            renderAll();
+        }
+
+        function updateSelectedKedaiName(newName) {
+            if (!selectedKedaiId) return;
+            const clean = (newName || '').trim();
+            if (!clean) {
+                renderAll();
+                return;
+            }
+            const kedaiObj = appState.kedaiList.find(k => k.id === selectedKedaiId);
+            if (kedaiObj) {
+                kedaiObj.name = clean;
+                saveState();
+                renderAll();
+                showToast('Nama kedai diperbarui!');
+            }
+        }
+
+        function deleteSelectedKedai() {
+            if (!selectedKedaiId) return;
+            const kedaiObj = appState.kedaiList.find(k => k.id === selectedKedaiId);
+            if (!kedaiObj) return;
+
+            document.getElementById('confirm-title').textContent = `Hapus ${kedaiObj.name}?`;
+            document.getElementById('confirm-message').textContent = 'Seluruh data stok, riwayat penambahan, dan arsip tutup buku kedai ini akan dihapus.';
+            const yesBtn = document.getElementById('confirm-yes-btn');
+            yesBtn.onclick = () => {
+                appState.kedaiList = appState.kedaiList.filter(k => k.id !== selectedKedaiId);
+                appState.logs = appState.logs.filter(l => l.kedaiId !== selectedKedaiId);
+                appState.monthlyHistory = (appState.monthlyHistory || []).filter(h => h.kedaiId !== selectedKedaiId);
+                selectedKedaiId = null;
+                saveState();
+                closeModal('modal-confirm');
+                switchTab('daftar');
+                renderAll();
+                showToast('Kedai berhasil dihapus', 'info');
+            };
+            openModal('modal-confirm');
+        }
+
+        function openAddKedaiModal() {
+            document.getElementById('new-kedai-name').value = '';
+            document.getElementById('new-kedai-v2000').value = '0';
+            document.getElementById('new-kedai-v3000').value = '0';
+            document.getElementById('new-kedai-v5000').value = '0';
+            openModal('modal-add-kedai');
+            setTimeout(() => document.getElementById('new-kedai-name').focus(), 50);
+        }
+
+        function handleAddKedai(e) {
+            e.preventDefault();
+            const name = (document.getElementById('new-kedai-name').value || '').trim();
+            if (!name) return;
+
+            const init2000 = Math.max(0, parseInt(document.getElementById('new-kedai-v2000').value, 10) || 0);
+            const init3000 = Math.max(0, parseInt(document.getElementById('new-kedai-v3000').value, 10) || 0);
+            const init5000 = Math.max(0, parseInt(document.getElementById('new-kedai-v5000').value, 10) || 0);
+
+            const newId = 'k_' + Date.now();
+            appState.kedaiList.push({
+                id: newId,
+                name,
+                init2000,
+                init3000,
+                init5000,
+                rem2000: init2000,
+                rem3000: init3000,
+                rem5000: init5000
+            });
+
+            saveState();
+            closeModal('modal-add-kedai');
+            renderAll();
+            showToast(`Kedai "${name}" berhasil ditambahkan!`);
+        }
+
+        // Tambah Penambahan Stok (Drop Stok) ke Kedai Terpilih
+        function handleAddLog(e) {
+            e.preventDefault();
+            if (!selectedKedaiId) return;
+
+            const date = document.getElementById('log-date').value || new Date().toISOString().split('T')[0];
+            const add2000 = Math.max(0, parseInt(document.getElementById('log-v2000').value, 10) || 0);
+            const add3000 = Math.max(0, parseInt(document.getElementById('log-v3000').value, 10) || 0);
+            const add5000 = Math.max(0, parseInt(document.getElementById('log-v5000').value, 10) || 0);
+            const note = (document.getElementById('log-note').value || '').trim();
+
+            if (add2000 + add3000 + add5000 === 0) {
+                showToast('Masukkan jumlah voucher yang ditambahkan minimal 1 pcs!', 'error');
+                return;
+            }
+
+            const kedaiObj = appState.kedaiList.find(k => k.id === selectedKedaiId);
+            if (!kedaiObj) return;
+
+            // Langsung tambahkan ke Stok Awal Aktif
+            kedaiObj.init2000 = (Number(kedaiObj.init2000) || 0) + add2000;
+            kedaiObj.init3000 = (Number(kedaiObj.init3000) || 0) + add3000;
+            kedaiObj.init5000 = (Number(kedaiObj.init5000) || 0) + add5000;
+
+            appState.logs.push({
+                id: 'log_' + Date.now(),
+                date,
+                kedaiId: selectedKedaiId,
+                add2000,
+                add3000,
+                add5000,
+                note
+            });
+
+            document.getElementById('log-v2000').value = '0';
+            document.getElementById('log-v3000').value = '0';
+            document.getElementById('log-v5000').value = '0';
+            document.getElementById('log-note').value = '';
+
+            saveState();
+            renderAll();
+            showToast(`Stok tambahan berhasil dimasukkan ke ${kedaiObj.name}!`);
+        }
+
+        // Tutup Buku Bulanan (Sisa Voucher Menjadi Stok Awal Bulan Berikutnya)
+        function confirmCloseMonth() {
+            if (!selectedKedaiId) return;
+            const { kedaiMetrics } = calculateAllMetrics();
+            const k = kedaiMetrics.find(item => item.id === selectedKedaiId);
+            if (!k) return;
+
+            document.getElementById('confirm-title').textContent = `Tutup Buku Bulanan - ${k.name}?`;
+            document.getElementById('confirm-message').innerHTML = `
+                Rekap bulan ini akan disimpan ke arsip & dicetak:<br>
+                • Terjual: <strong>${k.totalSoldPcs} Pcs</strong> (Setoran <strong>${formatRupiah(k.revenue)}</strong>, Laba <strong>${formatRupiah(k.profit)}</strong>)<br>
+                • Sisa voucher (<strong>2rb: ${k.rem2000}, 3rb: ${k.rem3000}, 5rb: ${k.rem5000}</strong>) otomatis menjadi <strong>Stok Awal</strong> baru untuk bulan berikutnya.
+            `;
+
+            const yesBtn = document.getElementById('confirm-yes-btn');
+            yesBtn.onclick = () => {
+                const kedaiObj = appState.kedaiList.find(item => item.id === selectedKedaiId);
+                if (!kedaiObj) return;
+
+                const historyId = 'hist_' + Date.now();
+                const closedAt = new Date().toISOString().split('T')[0];
+
+                appState.monthlyHistory = appState.monthlyHistory || [];
+                appState.monthlyHistory.push({
+                    id: historyId,
+                    kedaiId: kedaiObj.id,
+                    closedAt,
+                    init2000: k.totStock2000,
+                    init3000: k.totStock3000,
+                    init5000: k.totStock5000,
+                    initTotal: k.totStock2000 + k.totStock3000 + k.totStock5000,
+                    rem2000: k.rem2000,
+                    rem3000: k.rem3000,
+                    rem5000: k.rem5000,
+                    remTotal: k.rem2000 + k.rem3000 + k.rem5000,
+                    sold2000: k.sold2000,
+                    sold3000: k.sold3000,
+                    sold5000: k.sold5000,
+                    totalSoldPcs: k.totalSoldPcs,
+                    revenue: k.revenue,
+                    profit: k.profit
+                });
+
+                // Jadikan sisa voucher sebagai stok awal bulan berikutnya
+                kedaiObj.init2000 = k.rem2000;
+                kedaiObj.init3000 = k.rem3000;
+                kedaiObj.init5000 = k.rem5000;
+
+                // Bersihkan log penambahan bulan yang sudah ditutup agar siklus bulan baru bersih
+                appState.logs = appState.logs.filter(l => l.kedaiId !== kedaiObj.id);
+
+                saveState();
+                closeModal('modal-confirm');
+                renderAll();
+                showToast('Tutup buku berhasil! Sisa stok kini menjadi Stok Awal baru.');
+                printMonthlyStatement(historyId);
+            };
+            openModal('modal-confirm');
+        }
+
+        // Pengaturan Akun Login, Harga & Laba
+        function openSettingsModal() {
+            const auth = appState.auth || DEFAULT_DATA.auth;
+            document.getElementById('set-username').value = auth.username;
+            document.getElementById('set-password').value = auth.password;
+            document.getElementById('set-p2000').value = appState.settings.price2000;
+            document.getElementById('set-p3000').value = appState.settings.price3000;
+            document.getElementById('set-p5000').value = appState.settings.price5000;
+            document.getElementById('set-profit').value = appState.settings.profitPerVoucher;
+            openModal('modal-settings');
+            lucide.createIcons();
+        }
+
+        function handleSaveSettings(e) {
+            e.preventDefault();
+            const newUsername = (document.getElementById('set-username').value || '').trim();
+            const newPassword = (document.getElementById('set-password').value || '').trim();
+
+            if (!newUsername || !newPassword) {
+                showToast('Username dan password tidak boleh kosong!', 'error');
+                return;
+            }
+
+            appState.auth = {
+                username: newUsername,
+                password: newPassword
+            };
+            appState.settings = {
+                price2000: Math.max(0, parseInt(document.getElementById('set-p2000').value, 10) || 0),
+                price3000: Math.max(0, parseInt(document.getElementById('set-p3000').value, 10) || 0),
+                price5000: Math.max(0, parseInt(document.getElementById('set-p5000').value, 10) || 0),
+                profitPerVoucher: Math.max(0, parseInt(document.getElementById('set-profit').value, 10) || 0)
+            };
+
+            saveState();
+            closeModal('modal-settings');
+            renderAll();
+            showToast('Pengaturan akun login & tarif berhasil disimpan!');
+        }
+
+        // Fungsi Cetak Laporan Tutup Buku Bulanan (Format Struk Printer Termal 58mm / 80mm)
+        function printMonthlyStatement(historyId) {
+            if (!selectedKedaiId) return;
+            const { kedaiMetrics } = calculateAllMetrics();
+            const k = kedaiMetrics.find(item => item.id === selectedKedaiId);
+            if (!k) return;
+
+            const { price2000, price3000, price5000, profitPerVoucher } = appState.settings;
+            let reportData = null;
+            let statusLabel = 'REKAP BULAN BERJALAN';
+
+            if (historyId) {
+                const hist = (appState.monthlyHistory || []).find(h => h.id === historyId);
+                if (!hist) return;
+                statusLabel = 'BUKTI TUTUP BUKU BULANAN';
+                reportData = {
+                    date: hist.closedAt,
+                    init2000: hist.init2000 ?? 0,
+                    init3000: hist.init3000 ?? 0,
+                    init5000: hist.init5000 ?? 0,
+                    initTotal: hist.initTotal,
+                    rem2000: hist.rem2000 ?? 0,
+                    rem3000: hist.rem3000 ?? 0,
+                    rem5000: hist.rem5000 ?? 0,
+                    remTotal: hist.remTotal,
+                    sold2000: hist.sold2000,
+                    sold3000: hist.sold3000,
+                    sold5000: hist.sold5000,
+                    totalSoldPcs: hist.totalSoldPcs,
+                    revenue: hist.revenue,
+                    profit: hist.profit
+                };
+            } else {
+                reportData = {
+                    date: new Date().toISOString().split('T')[0],
+                    init2000: k.totStock2000,
+                    init3000: k.totStock3000,
+                    init5000: k.totStock5000,
+                    initTotal: k.totStock2000 + k.totStock3000 + k.totStock5000,
+                    rem2000: k.rem2000,
+                    rem3000: k.rem3000,
+                    rem5000: k.rem5000,
+                    remTotal: k.rem2000 + k.rem3000 + k.rem5000,
+                    sold2000: k.sold2000,
+                    sold3000: k.sold3000,
+                    sold5000: k.sold5000,
+                    totalSoldPcs: k.totalSoldPcs,
+                    revenue: k.revenue,
+                    profit: k.profit
+                };
+            }
+
+            const printWindow = window.open('', '_blank', 'width=380,height=680');
+            if (!printWindow) {
+                showToast('Pop-up cetak diblokir browser. Izinkan pop-up atau gunakan tombol Cetak di atas.', 'error');
+                return;
+            }
+
+            const rev2000 = reportData.sold2000 * price2000;
+            const rev3000 = reportData.sold3000 * price3000;
+            const rev5000 = reportData.sold5000 * price5000;
+
+            const prof2000 = reportData.sold2000 * profitPerVoucher;
+            const prof3000 = reportData.sold3000 * profitPerVoucher;
+            const prof5000 = reportData.sold5000 * profitPerVoucher;
+
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html lang="id">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Struk Termal - ${escapeHtml(k.name)}</title>
+                    <style>
+                        @page {
+                            margin: 2mm;
+                        }
+                        * {
+                            box-sizing: border-box;
+                            color: #000000 !important;
+                        }
+                        body {
+                            font-family: 'Courier New', Courier, monospace;
+                            width: 100%;
+                            max-width: 72mm;
+                            margin: 0 auto;
+                            padding: 4px 2px 14px 2px;
+                            font-size: 12px;
+                            line-height: 1.35;
+                            background: #ffffff;
+                        }
+                        .center { text-align: center; }
+                        .left { text-align: left; }
+                        .right { text-align: right; }
+                        .bold { font-weight: 700; }
+                        .title {
+                            font-size: 14px;
+                            font-weight: 700;
+                            letter-spacing: 0.5px;
+                            margin: 0;
+                        }
+                        .subtitle {
+                            font-size: 11px;
+                            font-weight: 700;
+                            margin: 2px 0 4px 0;
+                        }
+                        .divider-solid {
+                            border-top: 1.5px solid #000000;
+                            margin: 6px 0;
+                        }
+                        .divider-dashed {
+                            border-top: 1px dashed #000000;
+                            margin: 6px 0;
+                        }
+                        .info-row {
+                            display: flex;
+                            justify-content: space-between;
+                            font-size: 11px;
+                            margin: 2px 0;
+                        }
+                        .item-block {
+                            margin: 6px 0;
+                            padding-bottom: 5px;
+                            border-bottom: 1px dashed #000000;
+                        }
+                        .item-title {
+                            font-weight: 700;
+                            font-size: 12px;
+                            margin-bottom: 2px;
+                        }
+                        .item-detail {
+                            display: flex;
+                            justify-content: space-between;
+                            font-size: 11px;
+                        }
+                        .summary-box {
+                            margin-top: 6px;
+                            font-size: 12px;
+                        }
+                        .summary-row {
+                            display: flex;
+                            justify-content: space-between;
+                            margin: 3px 0;
+                        }
+                        .grand-total {
+                            font-size: 13px;
+                            font-weight: 700;
+                            border-top: 1.5px solid #000000;
+                            border-bottom: 1.5px solid #000000;
+                            padding: 5px 0;
+                            margin: 6px 0;
+                        }
+                        .note {
+                            font-size: 10px;
+                            margin-top: 6px;
+                            line-height: 1.3;
+                        }
+                        .signatures {
+                            display: flex;
+                            justify-content: space-between;
+                            margin-top: 16px;
+                            font-size: 11px;
+                            text-align: center;
+                        }
+                        .sig-col {
+                            width: 48%;
+                        }
+                        .sig-space {
+                            height: 38px;
+                        }
+                        .sig-name {
+                            border-top: 1px solid #000000;
+                            padding-top: 2px;
+                            font-weight: 700;
+                        }
+                        .toolbar-no-print {
+                            text-align: center;
+                            margin-bottom: 10px;
+                            padding-bottom: 8px;
+                            border-bottom: 1px solid #ccc;
+                        }
+                        .btn-print {
+                            background: #000;
+                            color: #fff !important;
+                            border: none;
+                            padding: 6px 14px;
+                            font-size: 12px;
+                            font-weight: bold;
+                            border-radius: 4px;
+                            cursor: pointer;
+                        }
+                        @media print {
+                            .toolbar-no-print { display: none !important; }
+                            body { padding: 0; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="toolbar-no-print">
+                        <button class="btn-print" onclick="window.print()">CETAK STRUK TERMAL</button>
+                    </div>
+
+                    <div class="center">
+                        <div class="title">TQNET MALAMPAH</div>
+                        <div class="subtitle">PEMBUKUAN VOUCHER WIFI</div>
+                        <div style="font-size: 10px;">[${statusLabel}]</div>
+                    </div>
+
+                    <div class="divider-solid"></div>
+
+                    <div class="info-row">
+                        <span>Kedai</span>
+                        <span class="bold">${escapeHtml(k.name)}</span>
+                    </div>
+                    <div class="info-row">
+                        <span>Tanggal</span>
+                        <span>${formatDateID(reportData.date)}</span>
+                    </div>
+                    <div class="info-row">
+                        <span>Laba/Pcs</span>
+                        <span>${formatRupiah(profitPerVoucher)}</span>
+                    </div>
+
+                    <div class="divider-dashed"></div>
+
+                    <!-- Rincian Voucher 2.000 -->
+                    <div class="item-block">
+                        <div class="item-title">1. VOUCHER 2.000</div>
+                        <div class="item-detail">
+                            <span>Awal: ${reportData.init2000} | Sisa: ${reportData.rem2000}</span>
+                            <span class="bold">Laku: ${reportData.sold2000} pcs</span>
+                        </div>
+                        <div class="item-detail">
+                            <span>Setoran: ${formatRupiah(rev2000)}</span>
+                            <span class="bold">Laba: ${formatRupiah(prof2000)}</span>
+                        </div>
+                    </div>
+
+                    <!-- Rincian Voucher 3.000 -->
+                    <div class="item-block">
+                        <div class="item-title">2. VOUCHER 3.000</div>
+                        <div class="item-detail">
+                            <span>Awal: ${reportData.init3000} | Sisa: ${reportData.rem3000}</span>
+                            <span class="bold">Laku: ${reportData.sold3000} pcs</span>
+                        </div>
+                        <div class="item-detail">
+                            <span>Setoran: ${formatRupiah(rev3000)}</span>
+                            <span class="bold">Laba: ${formatRupiah(prof3000)}</span>
+                        </div>
+                    </div>
+
+                    <!-- Rincian Voucher 5.000 -->
+                    <div class="item-block" style="border-bottom: none; padding-bottom: 0;">
+                        <div class="item-title">3. VOUCHER 5.000</div>
+                        <div class="item-detail">
+                            <span>Awal: ${reportData.init5000} | Sisa: ${reportData.rem5000}</span>
+                            <span class="bold">Laku: ${reportData.sold5000} pcs</span>
+                        </div>
+                        <div class="item-detail">
+                            <span>Setoran: ${formatRupiah(rev5000)}</span>
+                            <span class="bold">Laba: ${formatRupiah(prof5000)}</span>
+                        </div>
+                    </div>
+
+                    <div class="divider-solid"></div>
+
+                    <div class="summary-box">
+                        <div class="summary-row">
+                            <span>Total Stok Awal</span>
+                            <span>${reportData.initTotal} pcs</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Sisa (Stok Baru)</span>
+                            <span class="bold">${reportData.remTotal} pcs</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total Voucher Laku</span>
+                            <span class="bold">${reportData.totalSoldPcs} pcs</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total Setoran Kotor</span>
+                            <span class="bold">${formatRupiah(reportData.revenue)}</span>
+                        </div>
+                    </div>
+
+                    <div class="grand-total">
+                        <div class="summary-row" style="margin: 0;">
+                            <span>KEUNTUNGAN BERSIH</span>
+                            <span>${formatRupiah(reportData.profit)}</span>
+                        </div>
+                    </div>
+
+                    <div class="note">
+                        * Sisa ${reportData.remTotal} pcs (2rb:${reportData.rem2000}, 3rb:${reportData.rem3000}, 5rb:${reportData.rem5000}) otomatis menjadi Stok Awal bulan berikutnya.
+                    </div>
+
+                    <div class="signatures">
+                        <div class="sig-col">
+                            <div>Pihak Kedai</div>
+                            <div class="sig-space"></div>
+                            <div class="sig-name">${escapeHtml(k.name)}</div>
+                        </div>
+                        <div class="sig-col">
+                            <div>Petugas WiFi</div>
+                            <div class="sig-space"></div>
+                            <div class="sig-name">TQNET</div>
+                        </div>
+                    </div>
+
+                    <div class="center" style="margin-top: 14px; font-size: 10px;">
+                        --- Terima Kasih ---
+                    </div>
+
+                    <script>
+                        window.onload = function() {
+                            window.print();
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        function confirmDeleteLog(logId) {
+            document.getElementById('confirm-title').textContent = 'Hapus Riwayat Stok?';
+            document.getElementById('confirm-message').textContent = 'Menghapus riwayat penambahan ini juga akan mengurangi jumlah pada Tabel Stok Awal.';
+            const yesBtn = document.getElementById('confirm-yes-btn');
+            yesBtn.onclick = () => {
+                const logTarget = appState.logs.find(l => l.id === logId);
+                if (logTarget) {
+                    const kedaiObj = appState.kedaiList.find(k => k.id === logTarget.kedaiId);
+                    if (kedaiObj) {
+                        kedaiObj.init2000 = Math.max(0, (Number(kedaiObj.init2000) || 0) - (Number(logTarget.add2000) || 0));
+                        kedaiObj.init3000 = Math.max(0, (Number(kedaiObj.init3000) || 0) - (Number(logTarget.add3000) || 0));
+                        kedaiObj.init5000 = Math.max(0, (Number(kedaiObj.init5000) || 0) - (Number(logTarget.add5000) || 0));
+                    }
+                }
+                appState.logs = appState.logs.filter(l => l.id !== logId);
+                saveState();
+                closeModal('modal-confirm');
+                renderAll();
+                showToast('Riwayat penambahan stok dihapus & Stok Awal disesuaikan', 'info');
+            };
+            openModal('modal-confirm');
+        }
+
+        function openResetModal() {
+            document.getElementById('confirm-title').textContent = 'Reset ke Data Contoh?';
+            document.getElementById('confirm-message').textContent = 'Semua perubahan Anda akan dikembalikan ke data contoh awal (8 kedai & log contoh).';
+            const yesBtn = document.getElementById('confirm-yes-btn');
+            yesBtn.onclick = () => {
+                appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                selectedKedaiId = null;
+                switchTab('daftar');
+                saveState();
+                closeModal('modal-confirm');
+                renderAll();
+                showToast('Data berhasil dikembalikan ke contoh awal!', 'info');
+            };
+            openModal('modal-confirm');
+        }
+
+        // Helper Modal Open/Close
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // Export ke File CSV (Bisa langsung dibuka di Microsoft Excel)
+        function exportToCSV() {
+            const { kedaiMetrics, grand } = calculateAllMetrics();
+            const { profitPerVoucher } = appState.settings;
+            
+            let csvRows = [];
+            // Header Judul
+            csvRows.push(['REKAPITULASI PENJUALAN & KEUNTUNGAN VOUCHER WIFI PER KEDAI']);
+            csvRows.push([`Keuntungan per Voucher: Rp ${profitPerVoucher}`]);
+            csvRows.push([]);
+
+            // Header Tabel
+            csvRows.push([
+                'No', 'Nama Kedai',
+                'Awal V.2000', 'Awal V.3000', 'Awal V.5000',
+                'Tambah V.2000', 'Tambah V.3000', 'Tambah V.5000',
+                'Sisa V.2000', 'Sisa V.3000', 'Sisa V.5000',
+                'Terjual V.2000', 'Terjual V.3000', 'Terjual V.5000',
+                'Total Terjual (Pcs)', 'Setoran Kotor (Rp)', 'Keuntungan Bersih (Rp)'
+            ]);
+
+            kedaiMetrics.forEach((k, idx) => {
+                csvRows.push([
+                    idx + 1,
+                    `"${k.name.replace(/"/g, '""')}"`,
+                    k.init2000, k.init3000, k.init5000,
+                    k.added.add2000, k.added.add3000, k.added.add5000,
+                    k.rem2000, k.rem3000, k.rem5000,
+                    k.sold2000, k.sold3000, k.sold5000,
+                    k.totalSoldPcs, k.revenue, k.profit
+                ]);
+            });
+
+            // Baris Total
+            csvRows.push([
+                '', 'TOTAL KESELURUHAN',
+                grand.init2000, grand.init3000, grand.init5000,
+                grand.add2000, grand.add3000, grand.add5000,
+                grand.rem2000, grand.rem3000, grand.rem5000,
+                grand.sold2000, grand.sold3000, grand.sold5000,
+                grand.totalSoldPcs, grand.totalRevenue, grand.totalProfit
+            ]);
+
+            // Tambahkan bagian Log Penambahan Voucher di bawahnya
+            csvRows.push([]);
+            csvRows.push(['RIWAYAT PENAMBAHAN VOUCHER (DROP STOK)']);
+            csvRows.push(['Tanggal', 'Nama Kedai', 'Tambah V.2000', 'Tambah V.3000', 'Tambah V.5000', 'Total Pcs', 'Keterangan']);
+            
+            const kedaiMap = {};
+            appState.kedaiList.forEach(k => kedaiMap[k.id] = k.name);
+            appState.logs.forEach(l => {
+                const pcs = (Number(l.add2000)||0) + (Number(l.add3000)||0) + (Number(l.add5000)||0);
+                csvRows.push([
+                    l.date,
+                    `"${(kedaiMap[l.kedaiId] || 'Kedai Terhapus').replace(/"/g, '""')}"`,
+                    l.add2000, l.add3000, l.add5000, pcs,
+                    `"${(l.note || '').replace(/"/g, '""')}"`
+                ]);
+            });
+
+            // Gunakan BOM UTF-8 agar karakter dan pemisah terbaca rapi di Excel
+            const csvContent = '\uFEFF' + csvRows.map(e => e.join(';')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const today = new Date().toISOString().split('T')[0];
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Laporan_Voucher_WiFi_Kedai_${today}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('File CSV/Excel berhasil diunduh!');
+        }
+
+        // Escape HTML untuk mencegah XSS
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Inisialisasi saat halaman selesai dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            const dateInput = document.getElementById('log-date');
+            if (dateInput) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+            checkAuthSession();
+        });
+    </script>
+</body>
+</html>
